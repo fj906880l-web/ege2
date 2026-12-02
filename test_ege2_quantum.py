@@ -27,6 +27,8 @@ import shutil
 import tempfile
 import math
 import json
+import io
+import contextlib
 import urllib.request
 from ege2_quantum import (
     EvidenceTier,
@@ -540,7 +542,7 @@ class TestFullStackServerEndpoints(unittest.TestCase):
         import socket
 
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.bind(("", 0))
+        s.bind(("127.0.0.1", 0))
         cls.port = s.getsockname()[1]
         s.close()
 
@@ -662,6 +664,37 @@ class TestFullStackServerEndpoints(unittest.TestCase):
 
 
 class TestGovernanceAndDisclaimers(unittest.TestCase):
+    def test_security_auditors_do_not_log_secret_values_or_locations(self):
+        from scripts.security_audit import run_audit
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            open(os.path.join(temp_dir, "DISCLAIMER.md"), "w", encoding="utf-8").close()
+            with open(os.path.join(temp_dir, ".gitignore"), "w", encoding="utf-8") as f:
+                f.write(".env\ncredentials.json\n")
+            with open(os.path.join(temp_dir, "example.py"), "w", encoding="utf-8") as f:
+                f.write("api_key = 'sk-secret123456789012345678901234567890'\n")
+
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                run_audit(temp_dir)
+            rendered = output.getvalue()
+            self.assertNotIn("sk-secret123456789012345678901234567890", rendered)
+            self.assertNotIn("example.py", rendered)
+
+        from scripts.shift_left_security_guard import run_full_security_audit
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            secret = "ghp_" + ("A" * 36)
+            with open(os.path.join(temp_dir, ".gitignore"), "w", encoding="utf-8") as f:
+                f.write(".env*\n")
+            with open(os.path.join(temp_dir, "example.py"), "w", encoding="utf-8") as f:
+                f.write(secret + "\n")
+            with contextlib.redirect_stdout(output):
+                run_full_security_audit(temp_dir)
+        rendered = output.getvalue()
+        self.assertNotIn(secret, rendered)
+        self.assertNotIn("example.py", rendered)
+
     def test_disclaimer_file_exists_and_contains_clauses(self):
         repo_root = os.path.dirname(os.path.abspath(__file__))
         disclaimer_path = os.path.join(repo_root, "DISCLAIMER.md")

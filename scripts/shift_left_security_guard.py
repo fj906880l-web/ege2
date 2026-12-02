@@ -167,8 +167,6 @@ def run_full_security_audit(project_dir: str) -> Dict[str, Any]:
     for p_name, p_data in results["principles"].items():
         status_icon = "✅ PASS" if p_data["passed"] else "❌ FAIL"
         print(f"{status_icon} - {p_name} ({len(p_data['issues'])} issues)")
-        for iss in p_data["issues"]:
-            print(f"    * {iss}")
 
     print(f"\n-------------------------------------------------------")
     print(f"Final Security Score: {score}/100 [{results['status']}]")

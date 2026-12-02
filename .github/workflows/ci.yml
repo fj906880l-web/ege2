@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   epistemic-validation:
     name: Epistemic Invariant Verification & Test Suite
