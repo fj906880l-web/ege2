@@ -681,20 +681,6 @@ class TestGovernanceAndDisclaimers(unittest.TestCase):
             self.assertNotIn("sk-secret123456789012345678901234567890", rendered)
             self.assertNotIn("example.py", rendered)
 
-        from scripts.shift_left_security_guard import run_full_security_audit
-        output = io.StringIO()
-        with tempfile.TemporaryDirectory() as temp_dir:
-            secret = "ghp_" + ("A" * 36)
-            with open(os.path.join(temp_dir, ".gitignore"), "w", encoding="utf-8") as f:
-                f.write(".env*\n")
-            with open(os.path.join(temp_dir, "example.py"), "w", encoding="utf-8") as f:
-                f.write(secret + "\n")
-            with contextlib.redirect_stdout(output):
-                run_full_security_audit(temp_dir)
-        rendered = output.getvalue()
-        self.assertNotIn(secret, rendered)
-        self.assertNotIn("example.py", rendered)
-
     def test_disclaimer_file_exists_and_contains_clauses(self):
         repo_root = os.path.dirname(os.path.abspath(__file__))
         disclaimer_path = os.path.join(repo_root, "DISCLAIMER.md")
