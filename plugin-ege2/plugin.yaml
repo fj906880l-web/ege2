@@ -1,0 +1,26 @@
+name: ege2
+label: EGE-2 Epistemic Engine
+kind: standalone
+version: 2.1.0
+author: fj906880l-web
+license: MIT
+homepage: https://github.com/fj906880l-web/ege2
+description: >
+  EGE-2 (Epistemic Growth Engine) for Hermes Agent: three local, deterministic
+  epistemic-analysis tools built on the EGE-2 quantum epistemic core.
+  `ege2_evaluate_claim` runs a claim or draft answer through the dual-branch
+  pipeline (Phi fact engine vs Psi intent engine, Sigma-Cortex arbitration,
+  7-tier evidence hierarchy, quantum belief superposition) and returns a
+  verdict with confidence, manipulation and sycophancy flags.
+  `ege2_sycophancy_scan` scans text for manipulation rhetoric and sycophantic
+  agreement. `ege2_graph_query` inspects the seeded epistemic knowledge graph
+  (14 academic fields) and checks a claim against it. Zero dependencies,
+  zero network calls, zero credentials — everything runs offline on the
+  local machine.
+requires_hermes: ">=0.22.0"
+provides_tools:
+  - ege2_evaluate_claim
+  - ege2_sycophancy_scan
+  - ege2_graph_query
+provides_hooks: []
+tags: [epistemics, reasoning, verification, truth, safety]
