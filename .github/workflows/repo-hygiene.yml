@@ -67,11 +67,30 @@ jobs:
           path: gitleaks.json
           if-no-files-found: ignore
 
-      - name: Create rolling backup
+      - name: Create backup archive
         if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           tar -czf repo-backup.tar.gz --exclude='.git' --exclude='gitleaks.json' --exclude='repo-backup.tar.gz' .
+
+      - name: Upload backup artifact
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-backup-${{ github.sha }}
+          path: repo-backup.tar.gz
+          retention-days: 90
+
+      - name: Ensure GitHub CLI
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: command -v gh >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y gh; }
+
+      - name: Update rolling release
+        id: release
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
           if gh release view repo-backup >/dev/null 2>&1; then
             gh release upload repo-backup repo-backup.tar.gz --clobber
           else
@@ -81,3 +100,16 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summarize backup
+        if: always() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          {
+            echo "### Backup"
+            echo "- Artifact: \`repo-backup-${{ github.sha }}\`"
+            if [ "${{ steps.release.outcome }}" = "failure" ]; then
+              echo "- Rolling release update failed; the artifact backup is still saved."
+            else
+              echo "- Rolling release \`repo-backup\` updated."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
