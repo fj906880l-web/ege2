@@ -1,4 +1,4 @@
-﻿name: Repo hygiene & backup
+name: Repo hygiene & backup
 
 on:
   push:
@@ -71,7 +71,7 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
-          tar -czf repo-backup.tar.gz --exclude='.git' --exclude='gitleaks.json' --exclude='repo-backup.tar.gz' .
+          git archive --format=tar.gz -o repo-backup.tar.gz HEAD
 
       - name: Upload backup artifact
         if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
