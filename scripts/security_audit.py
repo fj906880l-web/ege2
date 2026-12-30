@@ -62,7 +62,7 @@ def run_audit(target_dir: str = ".") -> int:
                         for line_idx, line in enumerate(f, 1):
                             for name, pattern in SECRET_PATTERNS:
                                 if pattern.search(line):
-                                    print(f"❌ Potential {name} detected in {filepath}:{line_idx}")
+                                    print("❌ Potential secret pattern detected.")
                                     found_secrets += 1
                 except Exception as e:
                     print(f"⚠️ Error reading {filepath}: {e}")
@@ -82,7 +82,7 @@ def run_audit(target_dir: str = ".") -> int:
         print("✅ Security audit passed with 100% clean score (0 vulnerabilities, 0 exposed secrets).")
         return 0
     else:
-        print(f"❌ Security audit failed: {found_secrets} issue(s) detected.")
+        print("❌ Security audit failed: one or more issues detected.")
         return 1
 
 if __name__ == "__main__":
